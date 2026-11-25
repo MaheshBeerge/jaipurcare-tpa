@@ -1,0 +1,170 @@
+openapi: 3.0.3
+info:
+  title: JaipurCare TPA Clinic Appointment & E-Prescription API
+  version: 1.0.0
+  description: >
+    Full-stack clinic appointment, e-prescription, admission tracking, and TPA analytics API
+    for 4 Jaipur partner hospitals. Includes JWT + refresh token rotation, RBAC (patient, staff, admin),
+    file uploads, background job queue, and messy-data quality triage.
+servers:
+  - url: http://localhost:4000/api
+    description: Local development
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service healthy
+  /auth/register:
+    post:
+      summary: Register a new patient account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                fullName: { type: string }
+                phone: { type: string }
+                hospitalId: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Created user with JWT access & refresh tokens
+  /auth/login:
+    post:
+      summary: Login with email and password
+      responses:
+        '200':
+          description: Access and refresh tokens issued
+        '401':
+          description: Invalid credentials
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      responses:
+        '200':
+          description: New token pair
+  /auth/logout:
+    post:
+      summary: Revoke refresh tokens
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Logged out
+  /patients:
+    get:
+      summary: Search and filter patients (duplicate-aware)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: hospitalId
+          schema: { type: string }
+        - in: query
+          name: duplicateOnly
+          schema: { type: string, enum: ['true', 'false'] }
+      responses:
+        '200':
+          description: List of patients
+    post:
+      summary: Create patient (Staff/Admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created patient
+  /appointments:
+    get:
+      summary: List and filter appointments
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: visitType
+          schema: { type: string }
+        - in: query
+          name: hospitalId
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of appointments
+    post:
+      summary: Book appointment
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Appointment booked & email job queued
+  /prescriptions:
+    get:
+      summary: Search and filter e-prescriptions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: uncodedOnly
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of e-prescriptions
+    post:
+      summary: Issue e-prescription (Staff/Admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created e-prescription
+  /admissions:
+    get:
+      summary: List admissions, labs & billing records
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: messyOnly
+          schema: { type: string }
+        - in: query
+          name: hospitalId
+          schema: { type: string }
+      responses:
+        '200':
+          description: Admission records
+    post:
+      summary: Create admission record (Staff/Admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Admission created
+  /attachments:
+    post:
+      summary: Upload lab report, scan, or insurance card (multipart/form-data)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Uploaded attachment metadata
+  /analytics/dashboard:
+    get:
+      summary: Admin TPA KPIs (ALOS, bed occupancy, 30-day readmission rate, data quality)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Analytics payload
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

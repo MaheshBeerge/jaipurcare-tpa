@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: jaipurcare-tpa-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jaipurcare-tpa-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: JOB_WORKER_ENABLED
+        value: "true"
+
+databases:
+  - name: jaipurcare-tpa-db
+    plan: free
+    databaseName: jaipurcare_tpa
+    user: jaipurcare

@@ -1,0 +1,68 @@
+name: JaipurCare TPA CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: jaipurcare_tpa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres_ci_password@localhost:5432/jaipurcare_tpa_test
+      JWT_ACCESS_SECRET: ci-access-secret-key-at-least-32-chars
+      JWT_REFRESH_SECRET: ci-refresh-secret-key-at-least-32-chars
+      TEST_USE_REAL_PG: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install
+      - name: Run database migrations
+        working-directory: backend
+        run: npm run migrate
+      - name: Run unit and API tests against PostgreSQL
+        working-directory: backend
+        run: npm test
+
+  frontend-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm test
+      - name: Build production React bundle
+        working-directory: frontend
+        env:
+          VITE_API_URL: https://jaipurcare-tpa-api.onrender.com/api
+        run: npm run build
