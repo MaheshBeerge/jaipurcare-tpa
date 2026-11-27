@@ -73,8 +73,11 @@ export function createApp() {
   });
 
   // OpenAPI / Swagger UI documentation
-  const openApiPath = path.resolve(__dirname, '../../docs/openapi.yaml');
-  if (fs.existsSync(openApiPath)) {
+  const openApiPath = [
+    path.resolve(__dirname, '../openapi.yaml'),
+    path.resolve(__dirname, '../../docs/openapi.yaml'),
+  ].find((p) => fs.existsSync(p));
+  if (openApiPath) {
     const spec = YAML.parse(fs.readFileSync(openApiPath, 'utf8'));
     app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(spec));
   }

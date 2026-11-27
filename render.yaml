@@ -1,6 +1,7 @@
 services:
   - type: web
     name: jaipurcare-tpa-api
+    plan: free
     runtime: node
     rootDir: backend
     buildCommand: npm install
