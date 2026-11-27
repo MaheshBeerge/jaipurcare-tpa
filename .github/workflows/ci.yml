@@ -42,6 +42,9 @@ jobs:
       - name: Run database migrations
         working-directory: backend
         run: npm run migrate
+      - name: Seed database
+        working-directory: backend
+        run: npm run seed
       - name: Run unit and API tests against PostgreSQL
         working-directory: backend
         run: npm test

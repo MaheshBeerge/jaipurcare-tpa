@@ -13,7 +13,7 @@ beforeAll(async () => {
 describe('Auth & RBAC API', () => {
   it('registers a new patient, logs in, refreshes token, and rejects token reuse', async () => {
     const regRes = await request(app).post('/api/auth/register').send({
-      email: 'priya.jaipur@example.in',
+      email: `priya.${Date.now()}@example.in`,
       password: 'Password@123',
       fullName: 'Priya Sharma',
       phone: '9829099111',

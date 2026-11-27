@@ -38,18 +38,19 @@ beforeAll(async () => {
 
 describe('Core Entities CRUD & Search Filters', () => {
   it('supports CRUD & duplicate detection for Patients', async () => {
+    const uniqueSuffix = Date.now().toString().slice(-5);
     const createRes = await request(app)
       .post('/api/patients')
       .set('Authorization', `Bearer ${staffToken}`)
       .send({
-        externalMrn: 'SMS-9999',
+        externalMrn: `SMS-${uniqueSuffix}`,
         hospitalId,
         fullName: 'Kiran Verma',
         dob: '1990-05-15',
         gender: 'Female',
         phone: '9829011223', // Matches seeded Aarav Mehta phone -> triggers duplicate flag!
-        policyNumber: 'POL-TEST-99',
-        tpaMemberId: 'TPA-TEST-99',
+        policyNumber: `POL-TEST-${uniqueSuffix}`,
+        tpaMemberId: `TPA-TEST-${uniqueSuffix}`,
       });
     expect(createRes.status).toBe(201);
     expect(createRes.body.is_potential_duplicate).toBe(true);

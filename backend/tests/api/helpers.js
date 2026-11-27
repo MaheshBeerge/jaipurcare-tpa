@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export async function setupTestDatabase() {
   if (process.env.TEST_USE_REAL_PG === 'true' && process.env.DATABASE_URL) {
-    await seedDatabase({ force: true });
+    await seedDatabase({ force: false });
     return;
   }
 
